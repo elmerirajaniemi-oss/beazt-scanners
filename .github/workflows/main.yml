@@ -46,6 +46,23 @@ jobs:
             echo "Firebase-lisaosa poistettu"
           fi
 
+      - name: Ota desugaring kayttoon
+        working-directory: work/beazt_odds_scanner/app
+        run: |
+          python3 - <<'EOF'
+          import re, pathlib
+          p = pathlib.Path("android/app/build.gradle.kts")
+          s = p.read_text()
+          if "isCoreLibraryDesugaringEnabled" not in s:
+              s = s.replace("compileOptions {", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true", 1)
+          if "coreLibraryDesugaring(" not in s:
+              if re.search(r"^dependencies\s*\{", s, re.M):
+                  s = re.sub(r"^dependencies\s*\{", 'dependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")', s, count=1, flags=re.M)
+              else:
+                  s += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+          p.write_text(s)
+          EOF
+
       - name: Build release APK
         working-directory: work/beazt_odds_scanner/app
         run: |
