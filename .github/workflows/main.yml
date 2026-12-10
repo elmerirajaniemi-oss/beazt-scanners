@@ -14,7 +14,7 @@ jobs:
           mkdir -p work
           F=$(ls beazt_odds_scann* | head -n 1)
           echo "Loytyi: $F"
-          tr -d '\r\n ' < "$F" | base64 -d > beazt_odds_scanner.zip
+          cp "$F" beazt_odds_scanner.zip
           unzip -q beazt_odds_scanner.zip -d work
           if [ -f google-services.json ]; then cp google-services.json work/beazt_odds_scanner/google-services.json; fi
 
