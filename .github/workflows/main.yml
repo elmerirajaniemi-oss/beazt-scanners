@@ -36,6 +36,16 @@ jobs:
           cp flutter_src/pubspec.yaml app/pubspec.yaml
           python3 tools/patch_android.py app
 
+      - name: Poista Firebase-lisaosa jos google-services.json puuttuu
+        working-directory: work/beazt_odds_scanner/app
+        run: |
+          if [ ! -f android/app/google-services.json ]; then
+            for f in android/app/build.gradle.kts android/settings.gradle.kts android/app/build.gradle android/settings.gradle; do
+              if [ -f "$f" ]; then sed -i '/com.google.gms.google-services/d' "$f"; fi
+            done
+            echo "Firebase-lisaosa poistettu"
+          fi
+
       - name: Build release APK
         working-directory: work/beazt_odds_scanner/app
         run: |
